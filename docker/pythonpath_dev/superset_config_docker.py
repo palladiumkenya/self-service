@@ -42,6 +42,15 @@ if AUTH_TYPE == AUTH_OAUTH:
         }
     ]
 
+# THEME
+# Superset only offers the light/dark switcher, and only follows the browser's
+# prefers-color-scheme, when both THEME_DEFAULT and THEME_DARK are defined.
+# Leaving THEME_DARK as None forces THEME_DEFAULT (light) on everyone.
+THEME_DARK = None
+# Without this an admin can still mark a dark theme as the system default in the
+# UI, which applies to all users and overrides THEME_DEFAULT.
+ENABLE_UI_THEME_ADMINISTRATION = False
+
 FAB_API_SWAGGER_UI = False
 
 ENABLE_PROXY_FIX = True
