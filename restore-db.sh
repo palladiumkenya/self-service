@@ -51,7 +51,10 @@ fi
 docker compose exec -T redis redis-cli FLUSHALL
 
 docker compose run --rm -T superset bash -c \
-  "superset db upgrade && superset init && python /app/docker/grant_6x_permissions.py"
+  "superset db upgrade \
+    && python /app/docker/add_custom_user_columns.py \
+    && superset init \
+    && python /app/docker/grant_6x_permissions.py"
 
 docker compose up -d
 echo "Restore complete."

@@ -39,11 +39,13 @@ docker compose run --rm superset superset fab create-admin
 Stop the old stack and take a `pg_dump` first. The migrations change the schema, and going back means restoring that backup.
 
 ```sh
-docker compose run --rm superset bash -c "superset db upgrade && superset init && python /app/docker/grant_6x_permissions.py"
+docker compose run --rm superset bash -c "superset db upgrade && python /app/docker/add_custom_user_columns.py && superset init && python /app/docker/grant_6x_permissions.py"
 docker compose up -d
 ```
 
 `grant_6x_permissions.py` gives custom organization roles the read and drill permissions added in 6.x. New organization roles created later need these permissions too, so rerun it after adding roles.
+
+`add_custom_user_columns.py` adds the `organization_name` and `user_type` columns that `CustomUser` in `superset_config.py` declares. No Alembic migration creates them, so a database restored from a backup taken before they existed will migrate cleanly and then return **500 on every login**. Both scripts are safe to run more than once.
 
 `SUPERSET_SECRET_KEY` must match the key the database was last used with, or stored connection passwords cannot be decrypted. To rotate it, set `PREVIOUS_SECRET_KEY` to the old value and the new value in `SUPERSET_SECRET_KEY`, run the command below, then clear `PREVIOUS_SECRET_KEY`:
 
